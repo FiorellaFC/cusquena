@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Préstamos</title><link rel="stylesheet" href="assets/css/style.css"/></head>
+<body>
+<div class="topbar"><h2>Préstamos</h2><div><a href="dashboard.html">Dashboard</a> <button onclick="logout()">Salir</button></div></div>
+<div class="container">
+  <h3>Nuevo préstamo</h3>
+  <form id="frmP">
+    <input name="trabajador_id" placeholder="ID Trabajador" type="number" required/>
+    <input name="monto" placeholder="Monto" type="number" step="0.01" required/>
+    <input name="interes_porcentaje" placeholder="% Interés" type="number" step="0.01" required/>
+    <input name="cuotas" placeholder="Cuotas" type="number" required/>
+    <input name="fecha_inicio" type="date" required/>
+    <button>Crear</button>
+  </form>
+
+  <h3>Plan de pagos</h3>
+  <input id="prestamo_id" type="number" placeholder="ID Préstamo"/>
+  <button id="btnPlan">Ver plan</button>
+  <table id="tbl"><thead><tr><th>Cuota</th><th>Fecha</th><th>Capital</th><th>Interés</th><th>Pagado</th><th>Pago</th></tr></thead><tbody></tbody></table>
+</div>
+<script src="assets/js/api.js"></script>
+<script>
+document.getElementById('frmP').addEventListener('submit', async e=>{
+ e.preventDefault();
+ const data = Object.fromEntries(new FormData(e.target).entries());
+ ['monto','interes_porcentaje'].forEach(k=>data[k]=parseFloat(data[k]));
+ data.cuotas = parseInt(data.cuotas);
+ const res = await api('/api/prestamos', {method:'POST', body: JSON.stringify(data)});
+ if(res.id){ alert('Préstamo '+res.id+' creado'); }
+});
+
+document.getElementById('btnPlan').addEventListener('click', async ()=>{
+ const pid = document.getElementById('prestamo_id').value;
+ const list = await api('/api/prestamos/plan?prestamo_id='+pid);
+ const tb=document.querySelector('#tbl tbody'); tb.innerHTML='';
+ list.forEach(r=>{
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td>${r.nro_cuota}</td><td>${r.fecha_programada}</td><td>${r.monto_capital}</td><td>${r.monto_interes}</td><td>${r.pagado?'Sí':'No'}</td>
+  <td>${r.pagado?'':`<button data-cuota="${r.nro_cuota}">Pagar</button>`}</td>`;
+  tb.appendChild(tr);
+ });
+ tb.querySelectorAll('button').forEach(btn=>btn.addEventListener('click', async (ev)=>{
+   const cuota = ev.target.dataset.cuota;
+   await api('/api/prestamos/pagar',{method:'POST', body: JSON.stringify({prestamo_id: pid, nro_cuota: cuota, fecha_pago: new Date().toISOString().slice(0,10)})});
+   document.getElementById('btnPlan').click();
+ }));
+});
+</script>
+</body></html>

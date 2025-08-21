@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Reportes</title><link rel="stylesheet" href="assets/css/style.css"/></head>
+<body>
+<div class="topbar"><h2>Reportes</h2><div><a href="dashboard.html">Dashboard</a> <button onclick="logout()">Salir</button></div></div>
+<div class="container">
+  <p>Descargar PDF de balance:</p>
+  <form onsubmit="event.preventDefault();">
+    <select id="type"><option value="general">General</option><option value="lubricentro">Lubricentro</option></select>
+    <input type="date" id="from">
+    <input type="date" id="to">
+    <a id="lnk" class="btn" target="_blank">Descargar PDF</a>
+  </form>
+</div>
+<script>
+function updateLink(){
+  const type=document.getElementById('type').value;
+  const from=document.getElementById('from').value;
+  const to=document.getElementById('to').value;
+  document.getElementById('lnk').href = `../app/reports/balance_pdf.php?type=${type}&from=${from}&to=${to}`;
+}
+['type','from','to'].forEach(id=>document.getElementById(id).addEventListener('change', updateLink));
+updateLink();
+</script>
+</body></html>

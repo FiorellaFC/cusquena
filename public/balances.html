@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Balances</title><link rel="stylesheet" href="assets/css/style.css"/><script src="https://cdn.jsdelivr.net/npm/chart.js"></script></head>
+<body>
+<div class="topbar"><h2>Balances</h2><div><a href="dashboard.html">Dashboard</a> <button onclick="logout()">Salir</button></div></div>
+<div class="container">
+  <div class="filters">
+    <label>Desde <input type="date" id="from"></label>
+    <label>Hasta <input type="date" id="to"></label>
+    <button id="btnGeneral">General</button>
+    <button id="btnLubi">Lubricentro</button>
+    <button onclick="window.print()">Imprimir</button>
+    <a id="pdfLink" target="_blank">PDF</a>
+  </div>
+  <pre id="out"></pre>
+  <canvas id="chart"></canvas>
+</div>
+<script src="assets/js/api.js"></script>
+<script>
+async function load(type){
+  const from=document.getElementById('from').value; const to=document.getElementById('to').value;
+  const q=new URLSearchParams({from,to});
+  const url = type==='lubricentro'?'/api/balance/lubricentro':'/api/balance/general';
+  const data = await api(url+'?'+q.toString());
+  document.getElementById('out').textContent = JSON.stringify(data,null,2);
+  const ctx=document.getElementById('chart').getContext('2d');
+  if(window._c) window._c.destroy();
+  let labels=['Ingresos','Egresos']; let vals=[data.ingresos, data.egresos];
+  window._c = new Chart(ctx, {type:'bar', data:{labels, datasets:[{label:'S/', data:vals}]}});
+  const pdf = `../app/reports/balance_pdf.php?type=${type||'general'}&from=${from}&to=${to}`;
+  document.getElementById('pdfLink').href = pdf;
+}
+document.getElementById('btnGeneral').addEventListener('click', ()=>load('general'));
+document.getElementById('btnLubi').addEventListener('click', ()=>load('lubricentro'));
+</script>
+</body></html>
