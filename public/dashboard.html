@@ -1,12 +1,14 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dashboard - La Cusqueña</title>
-  <link rel="stylesheet" href="assets/css/style.css"/>
+  <link rel="stylesheet" href="assets/css/style.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
+
 <body>
   <div class="topbar">
     <h2>Dashboard</h2>
@@ -20,42 +22,52 @@
       <label>Hasta <input type="date" id="to"></label>
       <button id="btnLoad">Actualizar</button>
       <button onclick="window.print()">Imprimir</button>
-      
+
     </div>
     <div class="cards">
-      <div class="card"><h4>Ingresos</h4><div id="ingresos">0</div></div>
-      <div class="card"><h4>Egresos</h4><div id="egresos">0</div></div>
-      <div class="card"><h4>Balance</h4><div id="balance">0</div></div>
+      <div class="card">
+        <h4>Ingresos</h4>
+        <div id="ingresos">0</div>
+      </div>
+      <div class="card">
+        <h4>Egresos</h4>
+        <div id="egresos">0</div>
+      </div>
+      <div class="card">
+        <h4>Balance</h4>
+        <div id="balance">0</div>
+      </div>
     </div>
     <canvas id="chart1"></canvas>
   </div>
-<script src="assets/js/api.js"></script>
-<script>
-async function load(){
-  const from = document.getElementById('from').value || null;
-  const to = document.getElementById('to').value || null;
-  const q = new URLSearchParams({from, to});
-  const data = await api('/api/balance/general?'+q.toString());
-  document.getElementById('ingresos').textContent = data.ingresos.toFixed(2);
-  document.getElementById('egresos').textContent = data.egresos.toFixed(2);
-  document.getElementById('balance').textContent = data.balance.toFixed(2);
+  <script src="assets/js/api.js"></script>
+  <script>
+    async function load() {
+      const from = document.getElementById('from').value || null;
+      const to = document.getElementById('to').value || null;
+      const q = new URLSearchParams({ from, to });
+      const data = await api('/api/balance/general?' + q.toString());
+      document.getElementById('ingresos').textContent = data.ingresos.toFixed(2);
+      document.getElementById('egresos').textContent = data.egresos.toFixed(2);
+      document.getElementById('balance').textContent = data.balance.toFixed(2);
 
-  // simple chart: ingresos vs egresos
-  const ctx = document.getElementById('chart1').getContext('2d');
-  if(window._chart1) window._chart1.destroy();
-  window._chart1 = new Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels: ['Ingresos','Egresos'],
-      datasets: [{
-        label: 'S/',
-        data: [data.ingresos, data.egresos]
-      }]
+      // simple chart: ingresos vs egresos
+      const ctx = document.getElementById('chart1').getContext('2d');
+      if (window._chart1) window._chart1.destroy();
+      window._chart1 = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Ingresos', 'Egresos'],
+          datasets: [{
+            label: 'S/',
+            data: [data.ingresos, data.egresos]
+          }]
+        }
+      });
     }
-  });
-}
-document.getElementById('btnLoad').addEventListener('click', load);
-load();
-</script>
+    document.getElementById('btnLoad').addEventListener('click', load);
+    load();
+  </script>
 </body>
+
 </html>

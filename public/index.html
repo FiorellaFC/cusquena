@@ -23,7 +23,7 @@ const form = document.getElementById('loginForm');
 form.addEventListener('submit', async (e)=>{
   e.preventDefault();
   const data = Object.fromEntries(new FormData(form).entries());
-  const res = await api('/api/login', {method:'POST', body: JSON.stringify(data)});
+  const res = await api('api/login.php', {method:'POST', body: JSON.stringify(data)});
   if(res.error){ document.getElementById('loginMsg').textContent = res.error; return; }
   localStorage.setItem('user', JSON.stringify(res.user));
   location.href = 'dashboard.html';
